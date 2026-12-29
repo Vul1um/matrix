@@ -16,7 +16,7 @@ if (!process.env.JWT_SECRET) {
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const clientDist = path.join(__dirname, '../public'); // сюда копируется client/dist
+const clientDist = path.join(__dirname, '../public'); // сюда vite собирает клиент (build.outDir)
 
 const app = express();
 app.set('trust proxy', 1);
@@ -51,7 +51,7 @@ try {
   process.exit(1);
 }
 
-// ALWAYSDATA_* подставляет хостинг Alwaysdata; локально используются PORT/0.0.0.0.
+// Хостинг подставляет IP/PORT (Alwaysdata, Render и др.); локально — PORT/0.0.0.0.
 const port = Number(process.env.PORT || process.env.ALWAYSDATA_HTTPD_PORT) || 3000;
-const host = process.env.ALWAYSDATA_HTTPD_IP || '0.0.0.0';
+const host = process.env.IP || process.env.HOST || process.env.ALWAYSDATA_HTTPD_IP || '0.0.0.0';
 app.listen(port, host, () => console.log(`Сервер запущен на ${host}:${port}`));
