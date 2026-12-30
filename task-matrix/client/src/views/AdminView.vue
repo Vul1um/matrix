@@ -59,7 +59,6 @@ function logout() {
           <span class="avatar">{{ (auth.user?.login || '?')[0].toUpperCase() }}</span>
           <div class="adm-user-text">
             <b>{{ auth.user?.login }}</b>
-            <span><AppIcon name="shield" :size="11" /> единственный админ</span>
           </div>
         </div>
         <div class="adm-foot-btns">

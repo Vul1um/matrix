@@ -1,5 +1,4 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
@@ -13,16 +12,6 @@ const tasks = useTasksStore();
 const toast = useToastStore();
 const router = useRouter();
 const { query, sort, onlyOverdue, overdueCount } = storeToRefs(tasks);
-const searchEl = ref(null);
-
-function onKey(e) {
-  if (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable]')) {
-    e.preventDefault();
-    searchEl.value?.focus();
-  }
-}
-onMounted(() => window.addEventListener('keydown', onKey));
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 
 function logout() {
   auth.logout();
@@ -49,11 +38,10 @@ function logout() {
     <div class="topbar-tools">
       <label class="search">
         <AppIcon name="search" :size="16" />
-        <input ref="searchEl" v-model="query" type="text" placeholder="Поиск задач…" autocomplete="off" />
+        <input v-model="query" type="text" placeholder="Поиск задач…" autocomplete="off" />
         <button v-if="query" class="search-clear" @click="query = ''" aria-label="Очистить поиск">
           <AppIcon name="x" :size="13" />
         </button>
-        <kbd v-else>/</kbd>
       </label>
       <label class="sort">
         <select v-model="sort" aria-label="Сортировка">

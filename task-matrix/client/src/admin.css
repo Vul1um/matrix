@@ -26,10 +26,10 @@
 .admin-shell {
   position: relative; z-index: 1;
   display: grid; grid-template-columns: 248px 1fr;
-  min-height: 100dvh;
+  min-height: 100vh; min-height: 100dvh;
 }
 .adm-side {
-  position: sticky; top: 0; height: 100dvh;
+  position: sticky; top: 0; height: 100vh; height: 100dvh;
   display: flex; flex-direction: column; gap: 18px;
   padding: 18px 14px;
   background: linear-gradient(180deg, #2E2F33, #202123);
@@ -160,7 +160,7 @@
 .rr-tasks { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
 
 /* ============ Секции / тулбар ============ */
-.adm-section { display: flex; flex-direction: column; gap: 14px; }
+.adm-section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .adm-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .adm-toolbar .btn-primary { margin-left: auto; }
 .adm-toolbar.wrap .btn-primary { margin-left: 0; }
@@ -193,6 +193,7 @@
 .adm-table-wrap {
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
   box-shadow: 0 8px 22px rgba(38, 39, 41, 0.07);
+  max-width: 100%;
   overflow-x: auto;
   scrollbar-width: thin; scrollbar-color: var(--taupe) var(--surface-2);
 }
@@ -251,6 +252,9 @@
 .cell-task b { font-weight: 600; word-break: break-word; }
 .task-badges { display: flex; flex-wrap: wrap; gap: 5px; }
 .task-badges:empty { display: none; }
+/* квадрант/владелец внутри ячейки задачи — видны только на мобильных */
+.mobile-extra { display: none; }
+.owner-inline { display: none; }
 .mini-chip {
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--font-mono); font-size: 10px; padding: 2px 8px; border-radius: 999px;
@@ -306,6 +310,7 @@
 .drawer-meta svg { color: var(--q3); }
 .drawer-list {
   flex: 1; overflow-y: auto; padding: 14px 18px;
+  overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: var(--taupe) transparent;
 }
 .drawer-list::-webkit-scrollbar { width: 8px; }
@@ -338,41 +343,90 @@
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .dash-cols { grid-template-columns: 1fr; }
 }
+
 @media (max-width: 900px) {
   .admin-shell { grid-template-columns: 1fr; }
+  /* сайдбар — обычная горизонтальная панель (не sticky),
+     поэтому заголовок sticky top:0 и ничего не накладывается */
   .adm-side {
-    position: sticky; top: 0; z-index: 60; height: auto;
-    flex-direction: row; align-items: center; gap: 12px;
-    padding: 10px 14px; border-right: 0; border-bottom: 1px solid rgba(38, 39, 41, 0.55);
+    position: static; height: auto;
+    flex-direction: row; align-items: center; gap: 10px;
+    padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top));
+    border-right: 0; border-bottom: 1px solid rgba(38, 39, 41, 0.55);
+    box-shadow: 0 8px 28px rgba(38, 39, 41, 0.16);
   }
   .adm-brand .brand-text { display: none; }
-  .adm-nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; flex: 1; }
-  .adm-link { white-space: nowrap; padding: 8px 12px; }
+  .adm-nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; flex: 1; scrollbar-width: none; }
+  .adm-nav::-webkit-scrollbar { display: none; }
+  .adm-link { white-space: nowrap; padding: 8px 12px; flex-shrink: 0; }
   .adm-link b { display: none; }
   .adm-foot { border-top: 0; padding-top: 0; flex-direction: row; align-items: center; }
   .adm-user { display: none; }
+  .adm-foot-btns { gap: 6px; }
+  .adm-ghost-btn { flex: none; padding: 9px 11px; }
   .adm-ghost-btn span { display: none; }
-  .adm-ghost-btn { padding: 9px 11px; }
-  .adm-head { top: 54px; padding: 12px 16px; }
-  .adm-body { padding: 16px 14px 48px; }
-  .qb-row { grid-template-columns: 1fr; gap: 5px; }
-  .qb-num { justify-self: end; margin-top: -22px; }
+  .adm-head { top: 0; padding: 12px 16px; }
+  .adm-body { padding: 16px 14px calc(48px + env(safe-area-inset-bottom)); }
+  /* полосы квадрантов: заголовок + число сверху, полоса на всю ширину снизу */
+  .qb-row { grid-template-columns: 1fr auto; grid-template-areas: 'title num' 'track track'; row-gap: 6px; }
+  .qb-title { grid-area: title; }
+  .qb-track { grid-area: track; }
+  .qb-num { grid-area: num; }
 }
+
 @media (max-width: 760px) {
   .col-role, .col-quad { display: none; }
+  .mobile-extra { display: flex; }        /* квадрант — чипом внутри ячейки задачи */
   .adm-table { min-width: 480px; }
   .adm-toolbar .btn-primary { margin-left: 0; }
   .adm-search { max-width: none; flex: 1 1 100%; }
+  .adm-toolbar .sort { flex: 1 1 150px; min-width: 0; }
+  .adm-toolbar .sort select { width: 100%; }
 }
+
+@media (max-width: 640px) {
+  .adm-head { gap: 8px; }
+  .adm-head h1 { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drawer { width: 100%; }
+  .drawer-foot { flex-wrap: wrap; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .bulk-bar b { flex-basis: 100%; margin-right: 0; }
+  .bulk-bar .btn { flex: 1; justify-content: center; }
+  /* 16px — против авто-зума iOS при фокусе */
+  .adm-search input, .adm-sort select { font-size: 16px; }
+}
+
 @media (max-width: 560px) {
-  .col-date { display: none; }
+  .col-date, .col-owner { display: none; }
+  .owner-inline { display: inline-flex; } /* владелец — чипом внутри ячейки задачи */
   .stat-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .sc-value { font-size: 22px; }
-  .adm-table { min-width: 380px; }
+  .stat-card { padding: 12px; gap: 10px; }
+  .sc-icon { width: 30px; height: 30px; }
+  .sc-value { font-size: 20px; }
+  .sc-label { font-size: 10.5px; }
+  .sc-sub { font-size: 10px; }
+  /* таблицы помещаются без горизонтального скролла */
+  .adm-table { min-width: 0; }
+  .adm-table th { padding: 10px 8px; letter-spacing: 0.8px; }
+  .adm-table td { padding: 9px 8px; font-size: 13px; }
+  .col-check { width: 30px; }
+  .col-act { width: auto; }
+  .row-actions { gap: 2px; }
+  .cell-user { gap: 7px; }
+  .cell-user b { word-break: break-word; }
   .adm-link span { display: none; }
   .adm-link { padding: 9px 11px; }
   .reg-chart { height: 100px; }
+  .recent-row { grid-template-columns: auto 1fr auto; gap: 10px; }
+  .rr-date { display: none; }
+  .rr-login { flex-wrap: wrap; }
+  /* кнопка «Админ» в шапке матрицы — только иконка; логотип экономит место */
+  .btn-admin { padding: 9px 11px; }
+  .btn-admin span { display: none; }
+  .topbar:has(.btn-admin) .brand-text { display: none; }
+  .adm-toolbar .btn-primary { flex: 1 1 100%; }
+  .chip-toggle { flex: 1; justify-content: center; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .stat-card, .panel { animation: none; }
 }

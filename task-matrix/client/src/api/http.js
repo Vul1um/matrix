@@ -33,8 +33,8 @@ export function apiError(err) {
     for (const e of data.errors) if (e.field && !fieldErrors[e.field]) fieldErrors[e.field] = e.message;
   }
   const fallback = err.code === 'ERR_NETWORK'
-    ? 'Сервер недоступен. Проверьте, что backend запущен'
-    : err.code === 'ECONNABORTED' ? 'Сервер не отвечает (таймаут)' : 'Что-то пошло не так';
+    ? 'Сервер недоступен.'
+    : err.code === 'ECONNABORTED' ? 'Сервер не отвечает.' : 'Что-то пошло не так';
   return { message: data?.message || fallback, fieldErrors, status: err.response?.status };
 }
 

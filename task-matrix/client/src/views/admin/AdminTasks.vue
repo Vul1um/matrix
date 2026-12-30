@@ -124,6 +124,16 @@ function filterOwner(t) { tasksUser.value = t.owner_id; }
                     <span v-if="t.done_today" class="mini-chip done"><AppIcon name="check" :size="10" /> выполнена · вернётся завтра</span>
                     <span v-if="isOverdue(t)" class="mini-chip overdue"><AppIcon name="clock" :size="10" /> {{ meta(t).label }}</span>
                   </span>
+                  <!-- мобильная версия: квадрант и владелец чипами, когда колонки скрыты -->
+                  <span class="task-badges mobile-extra">
+                    <span class="quad-chip" :class="`quad-${quadOf(t).key}`">
+                      <AppIcon :name="quadOf(t).icon" :size="11" /> {{ quadOf(t).title }}
+                    </span>
+                    <button class="owner-chip owner-inline" @click="filterOwner(t)"
+                      :title="`Показать только задачи «${t.owner_login}»`">
+                      <span class="avatar xs">{{ t.owner_login[0].toUpperCase() }}</span> {{ t.owner_login }}
+                    </button>
+                  </span>
                 </div>
               </td>
               <td class="col-owner">

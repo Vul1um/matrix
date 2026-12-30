@@ -12,7 +12,7 @@ import AppIcon from '../components/AppIcon.vue';
 
 const tasks = useTasksStore();
 const toast = useToastStore();
-const { quadrants, loading, loaded, total, overdueCount, todayCount, counts, hasFilters } = storeToRefs(tasks);
+const { quadrants, loading, loaded, total, todayCount, counts, hasFilters } = storeToRefs(tasks);
 
 // Визуальная сетка: строки — важность, столбцы — срочность.
 const order = ['q1', 'q3', 'q2', 'q4'];
@@ -68,9 +68,6 @@ const share = (k) => (total.value ? Math.round((counts.value[k] / total.value) *
       <div class="stats">
         <div class="stats-chips">
           <span class="stat"><AppIcon name="inbox" :size="15" /> Всего <b>{{ total }}</b></span>
-          <span class="stat stat-danger" :class="{ zero: !overdueCount }">
-            <AppIcon name="clock" :size="15" /> Просрочено <b>{{ overdueCount }}</b>
-          </span>
           <span class="stat stat-warn"><AppIcon name="bolt" :size="15" /> Сегодня <b>{{ todayCount }}</b></span>
         </div>
         <div v-if="total" class="pulse" title="Распределение задач по квадрантам">
